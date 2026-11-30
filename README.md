@@ -153,3 +153,12 @@ El detalle de cada endpoint (entradas, respuestas y códigos) está en Swagger.
 ## Equipo
 
 Roberto Bustamante · Sebastián Reyes · Renato Navarrete
+
+## Documentación del proyecto
+
+- **ERS v3.0:** requerimientos funcionales y no funcionales del sistema.
+- **Documentación de APIs (Excel, Anexo 3):** los 48 endpoints con entradas, respuestas, roles y observaciones.
+- **Documento APIs e Integración (Anexo 2):** modelo de base de datos, endpoints, integración con el frontend, pruebas y resultados.
+- **Manual de usuario (Anexo 4):** instalación con Docker y uso del sistema por rol, con pantallazos.
+- **Swagger:** `http://localhost:8080/doc/swagger-ui.html` (con el backend encendido).
+- **Repositorio frontend:** https://github.com/robustam/proyectoauraarriendos
