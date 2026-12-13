@@ -49,14 +49,16 @@ public class ProductoController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Obtener una propiedad por id")
+    @Operation(summary = "Obtener una propiedad por id",
+            description = "Pública si está publicada. Una pendiente o rechazada solo la ven el personal y quien la publicó.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Propiedad encontrada"),
-            @ApiResponse(responseCode = "404", description = "No existe la propiedad",
+            @ApiResponse(responseCode = "404", description = "No existe la propiedad o no está publicada",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    public ProductoDTO obtener(@Parameter(description = "Id de la propiedad", example = "PR-1001") @PathVariable String id) {
-        return productoService.obtener(id);
+    public ProductoDTO obtener(@Parameter(description = "Id de la propiedad", example = "PR-1001") @PathVariable String id,
+                               @Parameter(hidden = true) Authentication auth) {
+        return ProductoService.verificarVisible(productoService.obtener(id), auth);
     }
 
     @GetMapping("/categoria/{categoriaId}")

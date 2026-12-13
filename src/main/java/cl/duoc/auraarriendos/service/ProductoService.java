@@ -7,7 +7,9 @@ import cl.duoc.auraarriendos.exception.ReglaNegocioException;
 import cl.duoc.auraarriendos.model.Producto;
 import cl.duoc.auraarriendos.repository.DetalleBoletaRepository;
 import cl.duoc.auraarriendos.repository.ProductoRepository;
+import cl.duoc.auraarriendos.security.UsuarioActual;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,6 +59,20 @@ public class ProductoService {
     @Transactional(readOnly = true)
     public ProductoDTO obtener(String id) {
         return Mapper.aDto(buscar(id));
+    }
+
+    /**
+     * Una propiedad pendiente o rechazada solo la ven el personal (Administrador y Vendedor) y quien la publicó.
+     * Para el resto responde 404, igual que si no existiera, para no revelar publicaciones sin aprobar.
+     */
+    public static ProductoDTO verificarVisible(ProductoDTO producto, Authentication auth) {
+        boolean publicada = PUBLICADA.equals(producto.estado());
+        boolean esDueno = auth != null && producto.publicadoPor() != null
+                && auth.getName().equalsIgnoreCase(producto.publicadoPor());
+        if (publicada || UsuarioActual.esStaff(auth) || esDueno) {
+            return producto;
+        }
+        throw new RecursoNoEncontradoException("No existe la propiedad " + producto.id());
     }
 
     @Transactional(readOnly = true)

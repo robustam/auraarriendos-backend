@@ -11,6 +11,8 @@ import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -43,7 +45,9 @@ public class ProductoControllerV2 {
     @GetMapping("/{id}")
     @Operation(summary = "Obtener una propiedad (HATEOAS)")
     public EntityModel<ProductoDTO> obtener(@PathVariable String id) {
-        return assembler.toModel(productoService.obtener(id));
+        // Misma regla que en v1: las no publicadas solo las ven el personal y quien las publicó.
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return assembler.toModel(ProductoService.verificarVisible(productoService.obtener(id), auth));
     }
 
     @GetMapping("/categoria/{categoriaId}")
