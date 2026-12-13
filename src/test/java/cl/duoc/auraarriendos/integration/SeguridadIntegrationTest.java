@@ -1,6 +1,7 @@
 package cl.duoc.auraarriendos.integration;
 
 import cl.duoc.auraarriendos.model.Categoria;
+import cl.duoc.auraarriendos.model.Producto;
 import cl.duoc.auraarriendos.model.Rol;
 import cl.duoc.auraarriendos.model.Usuario;
 import cl.duoc.auraarriendos.repository.*;
@@ -16,6 +17,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -196,6 +200,27 @@ class SeguridadIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.usuario.tipoUsuario").value("Cliente"))
                 .andExpect(jsonPath("$.accessToken", notNullValue()));
+    }
+
+    @Test
+    @DisplayName("Una propiedad pendiente no se ve en público: solo la ven quien la publicó y el personal")
+    void propiedadPendienteNoEsPublica() throws Exception {
+        productoRepository.save(Producto.builder().id("PR-2001").codigo("PR-2001").nombre("Casa pendiente")
+                .precio(500000).unidadesDisponibles(1).alertaDisponibilidad(0)
+                .categoria(categoriaRepository.findById("casa").orElseThrow())
+                .region("Región Metropolitana de Santiago").comuna("Santiago").direccion("Calle 1")
+                .m2(80).dormitorios(3).banos(2).estado("pendiente").publicadoPor("cliente@gmail.com")
+                .imagenes(new ArrayList<>(List.of("/img/prop-1.jpg"))).build());
+        crear("444444444", "otro@gmail.com", "otro1234", Rol.CLIENTE);
+
+        mockMvc.perform(get("/api/v1/productos/PR-2001")).andExpect(status().isNotFound());           // público
+        mockMvc.perform(get("/api/v2/productos/PR-2001")).andExpect(status().isNotFound());           // público (v2)
+        mockMvc.perform(get("/api/v1/productos/PR-2001").header("Authorization", acceso("otro@gmail.com", "otro1234")))
+                .andExpect(status().isNotFound());                                                       // otro cliente
+        mockMvc.perform(get("/api/v1/productos/PR-2001").header("Authorization", acceso("cliente@gmail.com", "cliente123")))
+                .andExpect(status().isOk());                                                             // quien la publicó
+        mockMvc.perform(get("/api/v1/productos/PR-2001").header("Authorization", acceso("vendedor@gmail.com", "vende123")))
+                .andExpect(status().isOk());                                                             // personal
     }
 
     @Test
