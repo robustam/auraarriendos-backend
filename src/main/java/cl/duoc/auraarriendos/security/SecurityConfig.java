@@ -34,6 +34,7 @@ public class SecurityConfig {
 
     private static final String ADMIN = "ADMIN";
     private static final String VENDEDOR = "VENDEDOR";
+    private static final String CLIENTE = "CLIENTE";
 
     private final JwtService jwtService;
     private final ObjectMapper json = new ObjectMapper().registerModule(new JavaTimeModule())
@@ -70,7 +71,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/productos/todos", "/api/v1/productos/stock-critico")
                         .hasAnyRole(ADMIN, VENDEDOR)
                         .requestMatchers(HttpMethod.GET, "/api/v1/productos/publicador/**").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/productos/publicaciones").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/productos/publicaciones").hasAnyRole(CLIENTE, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/v1/productos", "/api/v1/productos/**",
                                 "/api/v2/productos", "/api/v2/productos/**").permitAll()
 
@@ -79,7 +80,7 @@ public class SecurityConfig {
                                 "/api/v2/categorias", "/api/v2/categorias/**").permitAll()
 
                         // Boletas: el cliente compra y ve las suyas (se verifica el dueño en el controlador)
-                        .requestMatchers(HttpMethod.POST, "/api/v1/boletas").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/boletas").hasAnyRole(CLIENTE, ADMIN)
                         .requestMatchers(HttpMethod.GET, "/api/v1/boletas/usuario/**", "/api/v1/boletas/*").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/boletas", "/api/v2/boletas", "/api/v2/boletas/**")
                         .hasAnyRole(ADMIN, VENDEDOR)
