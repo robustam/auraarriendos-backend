@@ -138,6 +138,8 @@ class SeguridadIntegrationTest {
         mockMvc.perform(get("/api/v1/boletas").header("Authorization", vendedor)).andExpect(status().isOk());
         mockMvc.perform(get("/api/v1/usuarios").header("Authorization", vendedor)).andExpect(status().isForbidden());
         mockMvc.perform(delete("/api/v1/categorias/casa").header("Authorization", vendedor)).andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/boletas").header("Authorization", vendedor).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/productos/publicaciones").header("Authorization", vendedor).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
     }
 
     @Test
